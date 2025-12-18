@@ -1,0 +1,169 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_credit_card/flutter_credit_card.dart';
+import 'package:gap/gap.dart';
+import 'package:open_fashion/features/checkout/widgets/checkout_btn.dart';
+import 'package:open_fashion/shared/custom_appbar.dart';
+
+import '../widgets/header.dart';
+
+class AddCard extends StatefulWidget {
+  const AddCard({super.key, this.editData});
+  final dynamic editData;
+
+
+
+  @override
+  State<AddCard> createState() => _AddCardState();
+}
+
+class _AddCardState extends State<AddCard> {
+  String cardNumber = '';
+  String expiryDate = '';
+  String cardHolderName = '';
+  String cvvCode = '';
+  bool isShow = false;
+
+
+  final _key = GlobalKey<FormState>();
+
+  @override
+  void initState() {
+    super.initState();
+
+    if (widget.editData != null) {
+      cardNumber = widget.editData['number'] ?? '';
+      cardHolderName = widget.editData['name'] ?? '';
+      expiryDate = widget.editData['date'] ?? '';
+      cvvCode = widget.editData['cvv'] ?? '';
+    }
+  }
+
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () => FocusScope.of(context).unfocus(),
+      child: Scaffold(
+        backgroundColor: Colors.white,
+        appBar: CustomAppbar(isBlac: false),
+
+        body: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 15.0),
+          child: SingleChildScrollView(
+            child: Column(
+              children: [
+                Header(title: "Payment method"),
+                Gap(0),
+
+                /// visa card
+                CreditCardWidget(
+                  padding: 6,
+                  cardNumber: cardNumber,
+                  expiryDate: expiryDate,
+                  cardHolderName: cardHolderName,
+                  cvvCode: cvvCode,
+                  showBackView: isShow,
+                  onCreditCardWidgetChange: (v) {},
+                  cardBgColor: Colors.black,
+                  obscureCardCvv: false,
+                  obscureCardNumber: true,
+                  isHolderNameVisible: true,
+                ),
+
+                Gap(20),
+
+                /// form
+                CreditCardForm(
+                  formKey: _key,
+                  cardNumber: cardNumber,
+                  expiryDate: expiryDate,
+                  cardHolderName: cardHolderName,
+                  cvvCode: cvvCode,
+                  onCreditCardModelChange: onCreditCardModelChange,
+                  isCardHolderNameUpperCase: true,
+                  obscureCvv: false,
+                  inputConfiguration: InputConfiguration(
+                    cardNumberTextStyle: TextStyle(fontFamily: "TenorSans"),
+                    cardNumberDecoration: InputDecoration(
+                      hintText: "Card Number",
+                      hintStyle: TextStyle(fontFamily: "TenorSans"),
+                      counterStyle: TextStyle(color: Colors.black),
+                      focusedBorder: UnderlineInputBorder(
+                        borderSide: BorderSide(color: Colors.black),
+
+                      ),
+                    ),
+                    cardHolderTextStyle: TextStyle(fontFamily: "TenorSans"),
+                    cardHolderDecoration: InputDecoration(
+                      hintText: "Card Number",
+                      hintStyle: TextStyle(fontFamily: "TenorSans"),
+                      counterStyle: TextStyle(color: Colors.black),
+                      focusedBorder: UnderlineInputBorder(
+                        borderSide: BorderSide(color: Colors.black),
+
+                      ),
+                    ),
+                    cvvCodeTextStyle: TextStyle(fontFamily: "TenorSans"),
+                    cvvCodeDecoration: InputDecoration(
+                      hintText: "CVV",
+                      hintStyle: TextStyle(fontFamily: "TenorSans"),
+                      counterStyle: TextStyle(color: Colors.black),
+                      focusedBorder: UnderlineInputBorder(
+                        borderSide: BorderSide(color: Colors.black),
+
+                      ),
+                    ),
+                    expiryDateTextStyle: TextStyle(fontFamily: "TenorSans"),
+                    expiryDateDecoration: InputDecoration(
+                      hintText: "Expiry Date",
+                      hintStyle: TextStyle(fontFamily: "TenorSans"),
+                      counterStyle: TextStyle(color: Colors.black),
+                      focusedBorder: UnderlineInputBorder(
+                        borderSide: BorderSide(color: Colors.black),
+
+                      ),
+                    ),
+                  ),
+                ),
+
+
+                Gap(100),
+                CheckoutBtn(
+                  isSvgg: false,
+                  title: widget.editData == null ? "ADD CARD" : "SAVE CARD",
+                  onTab: () {
+                    if (_key.currentState!.validate()) {
+                      final data = {
+                        'number': cardNumber,
+                        'name': cardHolderName,
+                        'date': expiryDate,
+                        'cvv': cvvCode,
+                      };
+
+                      Navigator.pop(context, data);
+                    }
+                  },
+                ),
+
+                Gap(70),
+
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+
+  void onCreditCardModelChange(CreditCardModel data) {
+    setState(() {
+      cardNumber = data.cardNumber;
+      cardHolderName = data.cardHolderName;
+      cvvCode = data.cvvCode;
+      expiryDate = data.expiryDate;
+      isShow = data.isCvvFocused;
+    });
+  }
+
+}
